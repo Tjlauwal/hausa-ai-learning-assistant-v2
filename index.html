@@ -1,1 +1,179 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#075e36">
+  <title>Hausa AI Learning Assistant</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f5f2;
+      color: #183126;
+    }
+    header {
+      background: #075e36;
+      color: white;
+      text-align: center;
+      padding: 24px 15px;
+    }
+    header h1 { margin: 0 0 8px; font-size: 25px; }
+    header p { margin: 0; }
+    main {
+      max-width: 750px;
+      margin: 25px auto;
+      padding: 15px;
+    }
+    .panel {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px #00000010;
+    }
+    label { display: block; font-weight: bold; margin-bottom: 8px; }
+    select, textarea, button {
+      width: 100%;
+      padding: 13px;
+      margin-bottom: 12px;
+      border-radius: 7px;
+      font-size: 16px;
+    }
+    select, textarea {
+      border: 1px solid #bbb;
+      background: white;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    button {
+      background: #087443;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:disabled { opacity: .6; }
+    #answer {
+      white-space: pre-wrap;
+      line-height: 1.6;
+      min-height: 50px;
+    }
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: #52645a;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>HAUSA AI LEARNING ASSISTANT</h1>
+    <p>Smart Learning for JSS and SSS Students</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Welcome to Your AI Tutor</h2>
+      <p>Learn, ask questions, practise and improve your knowledge.</p>
+
+      <label for="language">Choose Language</label>
+      <select id="language">
+        <option value="English">English</option>
+        <option value="Hausa">Hausa</option>
+      </select>
+
+      <label for="level">Select Class Level</label>
+      <select id="level">
+        <option>JSS 1</option>
+        <option>JSS 2</option>
+        <option>JSS 3</option>
+        <option>SSS 1</option>
+        <option>SSS 2</option>
+        <option>SSS 3</option>
+      </select>
+
+      <label for="subject">Select Subject</label>
+      <select id="subject">
+        <option>Mathematics</option>
+        <option>English Language</option>
+        <option>Basic Science</option>
+        <option>Computer Studies</option>
+        <option>Physics</option>
+        <option>Chemistry</option>
+        <option>Biology</option>
+        <option>Economics</option>
+        <option>Government</option>
+      </select>
+
+      <label for="question">Ask Your AI Tutor</label>
+      <textarea id="question" placeholder="Type your learning question here..."></textarea>
+
+      <button id="askButton" onclick="askTutor()">Ask AI Tutor</button>
+    </section>
+
+    <section class="panel">
+      <h3>AI Tutor Response</h3>
+      <div id="answer">Your answer will appear here.</div>
+    </section>
+
+    <section class="panel">
+      <h3>Learning Features</h3>
+      <p>✓ AI Learning Assistant</p>
+      <p>✓ Hausa and English learning</p>
+      <p>✓ JSS and SSS subjects</p>
+      <p>✓ Quiz and study support</p>
+      <p>✓ Computer programming guidance</p>
+    </section>
+  </main>
+
+  <footer>
+    HAUSA AI LEARNING ASSISTANT V2<br>
+    Developed by Tajudeen Lauwali Nasarawa
+  </footer>
+
+  <script>
+    async function askTutor() {
+      const question = document.getElementById("question").value.trim();
+      const answer = document.getElementById("answer");
+      const button = document.getElementById("askButton");
+
+      if (!question) {
+        answer.textContent = "Please enter your question first.";
+        return;
+      }
+
+      button.disabled = true;
+      answer.textContent = "Please wait. Your AI tutor is thinking...";
+
+      try {
+        const response = await fetch("/.netlify/functions/tutor", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            question,
+            language: document.getElementById("language").value,
+            level: document.getElementById("level").value,
+            subject: document.getElementById("subject").value
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "AI service could not respond.");
+        }
+
+        answer.textContent = data.answer || "No answer received.";
+      } catch (error) {
+        answer.textContent = "Error: " + error.message;
+      } finally {
+        button.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
+
